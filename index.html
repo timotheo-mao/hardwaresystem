@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales and Receipt Management System - Hardware</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        /* Main Theme: Green and Light Blue */
+        :root {
+            --pink-light: #E3F2FD; /* Light Blue Background */
+            --pink-dark: #2196F3;  /* Accent Blue */
+            --green-main: #2E8B57;
+            --green-light: #3CB371;
+            --white: #ffffff;
+            --black: #333333;
+            --blue-logout: #007bff;
+            --blue-logout-hover: #0056b3;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--pink-light);
+            margin: 0;
+            padding: 0;
+            color: var(--black);
+        }
+
+        /* Login & Registration Section */
+        .login-container {
+            max-width: 450px;
+            margin: 60px auto;
+            background: var(--green-main);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            color: var(--white);
+        }
+
+        .login-container h2 {
+            text-align: center;
+            color: var(--pink-light);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--pink-light);
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        /* Password Eye Icon */
+        .password-container {
+            position: relative;
+        }
+
+        .password-container input {
+            padding-right: 40px;
+        }
+
+        .eye-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--black);
+            font-size: 18px;
+            user-select: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--pink-dark);
+            border: none;
+            color: var(--white);
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--white);
+            color: var(--green-main);
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            width: auto;
+            margin: 2px;
+        }
+
+        .btn-danger { background-color: #d9534f; color: white; }
+        .btn-danger:hover { background-color: #c9302c; color: white; }
+        .btn-success { background-color: #5cb85c; }
+        .btn-success:hover { background-color: #4cae4c; color: white; }
+        .btn-warning { background-color: #f0ad4e; color: white; }
+        .btn-warning:hover { background-color: #ec971f; color: white; }
+
+        /* Action Buttons */
+        .btn-excel { background-color: #1f7246; color: white; margin-bottom: 15px; width: auto; display: inline-flex; align-items: center; gap: 5px; padding: 10px 15px; margin-right: 10px;}
+        .btn-excel:hover { background-color: #154c2e; color: white; }
+        .btn-print-report { background-color: #17a2b8; color: white; margin-bottom: 15px; width: auto; display: inline-flex; align-items: center; gap: 5px; padding: 10px 15px; margin-right: 10px;}
+        .btn-print-report:hover { background-color: #117a8b; color: white; }
+
+        .toggle-link {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: underline;
+            color: var(--pink-light);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* TOP HEADER */
+        .top-header {
+            background-color: var(--green-main);
+            color: var(--white);
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 4px solid var(--pink-dark);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            height: 35px;
+        }
+
+        .top-header h1 {
+            margin: 0;
+            font-size: 28px;
+            color: var(--pink-light);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* LOGOUT BUTTON */
+        .header-logout-btn {
+            position: absolute;
+            top: 75px;
+            right: 30px;
+            background-color: var(--blue-logout);
+            color: var(--white);
+            border: none;
+            padding: 8px 18px;
+            font-weight: bold;
+            font-size: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 999;
+            width: auto;
+        }
+
+        .header-logout-btn:hover {
+            background-color: var(--blue-logout-hover);
+            color: var(--white);
+        }
+
+        .dashboard {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 290px;
+            background-color: var(--green-main);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            border-right: 5px solid var(--pink-dark);
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            background: #226b42;
+            border-bottom: 2px solid var(--pink-light);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .header-user {
+            margin: 0;
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--pink-light);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            border-bottom: 1px dashed rgba(255,255,255,0.3);
+            padding-bottom: 5px;
+        }
+
+        .mwezi-box {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px;
+            border-radius: 5px;
+        }
+        .mwezi-box label { font-size: 12px; font-weight: bold; display: block; margin-bottom: 3px; color: #ffffff; }
+        .mwezi-box input { width: 100%; border: none; padding: 5px; border-radius: 3px; font-size: 14px; text-align: center; font-weight: bold;}
+
+        .nav-tabs {
+            display: flex;
+            flex-direction: column;
+            padding: 15px 0;
+            gap: 5px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: white;
+            width: 100%;
+            padding: 12px 20px;
+            text-align: left;
+            font-size: 14px;
+            border-radius: 0;
+            border-left: 5px solid transparent;
+        }
+
+        .tab-btn:hover {
+            background: var(--green-light);
+            color: white;
+        }
+
+        .tab-btn.active {
+            background: var(--pink-dark);
+            color: white;
+            border-left: 5px solid var(--pink-light);
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            padding-top: 50px;
+            overflow-y: auto;
+            background-color: var(--pink-light);
+        }
+
+        .section-box {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 10px solid var(--green-main);
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .section-box.active {
+            display: block;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-logo-container {
+            margin: 30px auto;
+            max-width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border: 8px solid var(--green-main);
+            overflow: hidden;
+        }
+
+        .welcome-logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 20px;
+        }
+
+        .no-logo-placeholder {
+            color: #aaa;
+            font-style: italic;
+            font-size: 16px;
+            padding: 20px;
+        }
+
+        /* Receipt Box */
+        .receipt-box {
+            border: 2px dashed var(--green-main);
+            padding: 25px;
+            background: #f0f8ff; /* Soft light blue receipt background */
+            margin-top: 20px;
+            border-radius: 5px;
+            max-width: 360px;
+            display: none;
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 1px dashed var(--black);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--green-main);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f4f9fd; /* Light blue tint for table rows */
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--green-main);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border-bottom: 4px solid var(--pink-dark);
+        }
+
+        .card h3 { margin: 0 0 10px 0; color: var(--pink-light); }
+        .card p { font-size: 22px; font-weight: bold; margin: 0; }
+
+        .logo-preview-settings {
+            width: 120px;
+            height: 120px;
+            border: 2px solid var(--green-main);
+            margin-top: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            overflow: hidden;
+        }
+        .logo-preview-settings img { width: 100%; height: 100%; object-fit: contain; }
+
+        /* Cart styling */
+        .cart-container {
+            background: #f1f8ff;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #c8e1ff;
+            margin-top: 15px;
+        }
+
+        /* Business Name Holder for Printing Header Reports */
+        .print-business-header {
+            display: none;
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 3px double var(--green-main);
+            padding-bottom: 10px;
+        }
+        .print-business-header h1 {
+            margin: 0;
+            font-size: 26px;
+            color: var(--green-main);
+            text-transform: uppercase;
+        }
+        .print-business-header p {
+            margin: 5px 0 0 0;
+            font-size: 14px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        /* Print Style Configurations */
+        @media print {
+            body * { visibility: hidden; }
+
+            /* Receipt Print Active */
+            .printAreaActive {
+                visibility: visible !important;
+                position: absolute;
+                left: 50% !important;
+                top: 40% !important;
+                transform: translate(-50%, -50%) !important;
+                width: 360px !important;
+                border: 1px solid #000 !important;
+                padding: 30px !important;
+                background: white !important;
+            }
+            .printAreaActive * { visibility: visible !important; }
+
+            /* Section Report Print Active */
+            .printReportActive {
+                visibility: visible !important;
+                position: absolute;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                background: white !important;
+                padding: 20px !important;
+            }
+            .printReportActive * { visibility: visible !important; }
+            .printReportActive table { width: 100% !important; }
+            .printReportActive .print-business-header { display: block !important; }
+
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginSection" class="login-container">
+        <div id="loginForm">
+            <h2>System Login (Hardware)</h2>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="log_username" placeholder="Enter username" value="admin">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <div class="password-container">
+                    <input type="password" id="log_password" placeholder="Enter password" value="123">
+                    <span class="eye-icon" id="toggleLogPassword" onclick="togglePassword('log_password', 'toggleLogPassword')">👁️</span>
+                </div>
+            </div>
+            <button onclick="executeLogin()">LOGIN</button>
+            <div class="toggle-link" onclick="switchForm('register')">Don't have an account? Register Here</div>
+        </div>
+
+        <div id="registerForm" style="display:none;">
+            <h2>Register New User</h2>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="reg_jina" placeholder="Enter Full Name">
+            </div>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="reg_username" placeholder="Choose Username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <div class="password-container">
+                    <input type="password" id="reg_password" placeholder="Enter Password">
+                    <span class="eye-icon" id="toggleRegPassword" onclick="togglePassword('reg_password', 'toggleRegPassword')">👁️</span>
+                </div>
+            </div>
+            <button onclick="executeRegistration()">REGISTER USER</button>
+            <div class="toggle-link" onclick="switchForm('login')">Already registered? Login Here</div>
+        </div>
+    </div>
+
+
+    <div id="dashboardSection" class="dashboard-wrapper" style="display: none;">
+
+        <div class="top-header">
+            <h1 id="bungeBiashara">MY HARDWARE</h1>
+        </div>
+
+        <button class="header-logout-btn no-print" onclick="executeLogout()">Logout</button>
+
+        <div class="dashboard">
+            <div class="sidebar no-print">
+                <div class="sidebar-header">
+                    <p id="jinaMtumiaji" class="header-user">User: Admin</p>
+
+                    <div class="mwezi-box">
+                        <label for="mfumo_mwezi">SYSTEM MONTH:</label>
+                        <input type="month" id="mfumo_mwezi" onchange="saveMonth()">
+                    </div>
+                </div>
+
+                <div class="nav-tabs">
+                    <button class="tab-btn active" id="btnHomeTab" onclick="openTab('homeTab')">HOME</button>
+                    <button class="tab-btn" onclick="openTab('stokiTab')">Stock & Sales</button>
+                    <button class="tab-btn" onclick="openTab('akibaTab')">Customer Savings</button>
+                    <button class="tab-btn" onclick="openTab('madeniTab')">Debts & Credits</button>
+                    <button class="tab-btn" onclick="openTab('hifadhiRisitiTab')" style="background-color: #3b5998;">Receipt Database</button>
+                    <button class="tab-btn" onclick="openTab('ripotiTab')">Revenue Reports</button>
+                    <button class="tab-btn" onclick="openTab('ripotiMikopoTab')" style="background-color: #1e5a36;">Credit Analysis</button>
+                    <button class="tab-btn" onclick="openTab('mipangilioTab')" style="background-color: #5b4a70;">Settings</button>
+                </div>
+            </div>
+
+            <div class="main-content">
+
+                <div id="homeTab" class="section-box active welcome-screen">
+                    <h2>Welcome to the System</h2>
+                    <p>Secure management of your business and receipts.</p>
+                    <div class="welcome-logo-container" id="homeLogoContainer">
+                        <div class="no-logo-placeholder">Logo not set yet. Go to Settings to add one.</div>
+                    </div>
+                </div>
+
+                <div id="stokiTab" class="section-box">
+                    <h2 class="section-title">Stock and Sales Management</h2>
+
+                    <div class="no-print">
+                        <button class="btn-excel" onclick="downloadExcelStock()">Export Excel (Stock List)</button>
+                        <button class="btn-print-report" onclick="printReportSection('stokiPrintArea')">Print Stock List</button>
+                        <button class="btn-danger" style="width:auto; display:inline-flex; padding:10px 15px; margin-bottom: 15px;" onclick="clearAllProducts()">Clear All Stock</button>
+                    </div>
+
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap;" class="no-print">
+                        <div style="flex: 1; min-width: 280px; background: #f9f9f9; padding: 15px; border-radius: 8px;">
+                            <h3>Add New Product</h3>
+                            <div class="form-group">
+                                <label>Product Name</label>
+                                <input type="text" id="stk_jina" placeholder="e.g. Cement, Nails">
+                            </div>
+                            <div class="form-group">
+                                <label>Available Quantity</label>
+                                <input type="number" id="stk_idadi" placeholder="e.g. 100">
+                            </div>
+                            <button onclick="addProduct()">Save Product</button>
+                        </div>
+
+                        <div style="flex: 1.5; min-width: 320px; background: #f9f9f9; padding: 15px; border-radius: 8px;">
+                            <h3>Make Sales (Multi-Product Cash Sale)</h3>
+                            <div class="form-group">
+                                <label>Customer Name (Optional)</label>
+                                <input type="text" id="mauzo_mteja" placeholder="e.g. Juma">
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <div class="form-group" style="flex: 2;">
+                                    <label>Select Product</label>
+                                    <select id="mauzo_bidhaa_select"></select>
+                                </div>
+                                <div class="form-group" style="flex: 1;">
+                                    <label>Qty Sold</label>
+                                    <input type="number" id="mauzo_kiasi" placeholder="e.g. 5">
+                                </div>
+                                <div class="form-group" style="flex: 1.5;">
+                                    <label>Price (TSh)</label>
+                                    <input type="number" id="mauzo_bei" placeholder="e.g. 18000">
+                                </div>
+                            </div>
+                            <button onclick="addToCart()" style="background-color: var(--pink-dark); margin-bottom: 15px;">+ Add Product to Cart</button>
+
+                            <div class="cart-container">
+                                <h4>Products Added for Current Customer:</h4>
+                                <table style="margin-top: 5px; font-size: 13px;">
+                                    <thead>
+                                        <tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th>Action</th></tr>
+                                    </thead>
+                                    <tbody id="cartTableBody">
+                                        <tr><td colspan="5" style="text-align:center; color:#888;">No products added yet.</td></tr>
+                                    </tbody>
+                                </table>
+                                <h4 style="margin-top: 10px; text-align: right;">Cart Total: TSh <span id="cart_total_display">0</span></h4>
+                            </div>
+
+                            <button onclick="makeSale()" style="background-color: var(--green-main); margin-top:15px;">Complete & Print Receipt</button>
+                        </div>
+                    </div>
+
+                    <div id="receiptMauzo" class="receipt-box">
+                        <div class="receipt-header">
+                            <h3 class="rec_biz_name">BUSINESS NAME</h3>
+                            <p style="margin:2px 0; font-size:12px;">CASH SALE RECEIPT</p>
+                        </div>
+                        <p><b>Receipt No:</b> <span id="rec_no"></span></p>
+                        <p><b>Date:</b> <span id="rec_tarehe"></span></p>
+                        <p><b>Customer:</b> <span id="rec_mteja"></span></p>
+                        <div id="receipt_items_area" style="font-size: 13px; margin: 10px 0;">
+                            </div>
+                        <hr style="border-top: 1px dashed black;">
+                        <h3>GRAND TOTAL: <span id="rec_total">TSh 0</span></h3>
+                        <button class="no-print" onclick="printReceipt('receiptMauzo')" style="margin-top:10px; background:var(--green-main)">Print Receipt</button>
+                    </div>
+
+                    <div id="stokiPrintArea">
+                        <div class="print-business-header">
+                            <h1 class="rep_biz_title_placeholder">BUSINESS NAME</h1>
+                            <p>AVAILABLE STOCK REPORT</p>
+                        </div>
+                        <h3 style="margin-top: 25px;">Available Stock List</h3>
+                        <table>
+                            <thead>
+                                <tr><th>S/N</th><th>Product Name</th><th>Available Quantity</th></tr>
+                            </thead>
+                            <tbody id="stokiTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="akibaTab" class="section-box">
+                    <h2>Customer Savings Management</h2>
+                    <button class="btn-excel no-print" onclick="downloadExcelSavings()">Export Excel (Savings Report)</button>
+
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap;" class="no-print">
+                        <div style="flex: 1; min-width: 280px; background: #f9f9f9; padding: 15px; border-radius: 8px;">
+                            <h3>Register New Customer Account</h3>
+                            <div class="form-group">
+                                <label>Customer Name</label>
+                                <input type="text" id="akiba_mteja" placeholder="e.g. Hamisi Omari">
+                            </div>
+                            <div class="form-group">
+                                <label>Opening Savings Amount (TSh)</label>
+                                <input type="number" id="akiba_kiasi" placeholder="e.g. 50000">
+                            </div>
+                            <button onclick="registerNewSavingsAccount()">Create Account & Print Receipt</button>
+                        </div>
+
+                        <div id="receiptAkiba" class="receipt-box">
+                            <div class="receipt-header">
+                                <h3 class="rec_biz_name">BUSINESS NAME</h3>
+                                <p id="rec_akiba_aina" style="margin:2px 0; font-size:12px; font-weight:bold; color:var(--green-main);">CUSTOMER SAVINGS RECEIPT</p>
+                            </div>
+                            <p><b>Date:</b> <span id="rec_akiba_tarehe"></span></p>
+                            <p><b>Customer:</b> <span id="rec_akiba_mteja"></span></p>
+                            <p><b>Transaction Type:</b> <span id="rec_akiba_muamala_type">New Account</span></p>
+                            <p><b>Amount Processed:</b> <span id="rec_akiba_kiasi_process">TSh 0</span></p>
+                            <hr style="border-top: 1px dashed black;">
+                            <h3>CURRENT TOTAL SAVINGS: <span id="rec_akiba_kiasi">TSh 0</span></h3>
+                            <button class="no-print" onclick="printReceipt('receiptAkiba')" style="margin-top:10px; background:var(--green-main)">Print Receipt</button>
+                        </div>
+                    </div>
+
+                    <h3>Customer Savings List</h3>
+                    <table>
+                        <thead>
+                            <tr><th>S/N</th><th>Customer</th><th>Total Savings</th><th>Last Modified</th><th class="no-print">Actions</th></tr>
+                        </thead>
+                        <tbody id="akibaTableBody"></tbody>
+                    </table>
+
+                    <!-- Transaction Details Subledger Section -->
+                    <div id="historiaAkibaSection" style="margin-top: 35px; border-top: 3px solid var(--pink-dark); padding-top: 20px; display:none;">
+                        <div class="print-business-header">
+                            <h1 class="rep_biz_title_placeholder">BUSINESS NAME</h1>
+                            <p>CUSTOMER SAVINGS TRANSACTION DETAILS REPORT</p>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                            <h3>Savings Transaction Details for: <span id="historiaMtejaJina" style="color:var(--green-main);"></span></h3>
+                            <button class="btn-print-report no-print" onclick="printReportSection('historiaAkibaSection')">🖨️ Print Details</button>
+                        </div>
+                        <table style="font-size:13px; background: #ffffff;">
+                            <thead>
+                                <th style="background-color: var(--pink-dark);">Date & Time</th>
+                                <th style="background-color: var(--pink-dark);">Transaction Type</th>
+                                <th style="background-color: var(--pink-dark);">Amount (TSh)</th>
+                                <th style="background-color: var(--pink-dark);">Running Balance</th>
+                            </thead>
+                            <tbody id="historiaAkibaTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="madeniTab" class="section-box">
+                    <h2>Debts and Credit Management</h2>
+                    <button class="btn-excel no-print" onclick="downloadExcelDebts()">Export Excel (Debts Report)</button>
+
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap;" class="no-print">
+                        <div style="flex: 1.5; min-width: 320px; background: #f9f9f9; padding: 15px; border-radius: 8px;">
+                            <h3>Issue Credit (Loan Items)</h3>
+                            <div class="form-group">
+                                <label>Debtor Name</label>
+                                <input type="text" id="deni_mteja" placeholder="e.g. Ally Simba">
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <div class="form-group" style="flex: 2;">
+                                    <label>Select Borrowed Product</label>
+                                    <select id="deni_bidhaa_select"></select>
+                                </div>
+                                <div class="form-group" style="flex: 1;">
+                                    <label>Quantity</label>
+                                    <input type="number" id="deni_idadi" placeholder="e.g. 2">
+                                </div>
+                                <div class="form-group" style="flex: 1.5;">
+                                    <label>Unit Price (TSh)</label>
+                                    <input type="number" id="deni_bei" placeholder="e.g. 18000">
+                                </div>
+                            </div>
+                            <button onclick="addToCreditCart()" style="background-color: var(--pink-dark); margin-bottom: 15px;">+ Add Product to Credit Cart</button>
+
+                            <div class="cart-container">
+                                <h4>Products Added for Current Debt:</h4>
+                                <table style="margin-top: 5px; font-size: 13px;">
+                                    <thead>
+                                        <tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th><th>Action</th></tr>
+                                    </thead>
+                                    <tbody id="creditCartTableBody">
+                                        <tr><td colspan="5" style="text-align:center; color:#888;">No products added yet.</td></tr>
+                                    </tbody>
+                                </table>
+                                <h4 style="margin-top: 10px; text-align: right;">Total Debt: TSh <span id="credit_cart_total_display">0</span></h4>
+                            </div>
+
+                            <button onclick="issueCredit()" style="background-color: var(--green-main); margin-top: 15px;">Save Debt & Print Invoice</button>
+                        </div>
+
+                        <div id="receiptDeni" class="receipt-box">
+                            <div class="receipt-header">
+                                <h3 class="rec_biz_name">BUSINESS NAME</h3>
+                                <p style="margin:2px 0; font-size:12px; color:red;">CREDIT / DEBT INVOICE</p>
+                            </div>
+                            <p><b>Invoice No:</b> <span id="rec_deni_no"></span></p>
+                            <p><b>Date:</b> <span id="rec_deni_tarehe"></span></p>
+                            <p><b>Debtor:</b> <span id="rec_deni_mteja"></span></p>
+                            <div id="receipt_debt_items_area" style="font-size: 13px; margin: 10px 0;">
+                                </div>
+                            <hr style="border-top: 1px dashed black;">
+                            <h3 style="color:red;">TOTAL DEBT: <span id="rec_deni_kiasi">TSh 0</span></h3>
+                            <button class="no-print" onclick="printReceipt('receiptDeni')" style="margin-top:10px; background:var(--pink-dark)">Print Credit Invoice</button>
+                        </div>
+                    </div>
+
+                    <h3>Debtors Ledger</h3>
+                    <table>
+                        <thead>
+                            <tr><th>S/N</th><th>Debtor Name</th><th>Product Taken</th><th>Remaining Debt</th><th>Date</th><th class="no-print">Actions</th></tr>
+                        </thead>
+                        <tbody id="madeniTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="hifadhiRisitiTab" class="section-box">
+                    <h2>Central Receipt Database</h2>
+                    <p>Search, review, or reprint any saved receipt.</p>
+
+                    <div style="margin-top: 15px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;" class="no-print">
+                        <div>
+                            <label><b>Filter by Receipt Type:</b></label>
+                            <select id="filter_aina_risiti" onchange="runSystem()" style="width: auto; padding: 5px; margin-left: 10px;">
+                                <option value="zote">All Saved Receipts</option>
+                                <option value="CASH">Cash Receipts Only</option>
+                                <option value="MKOPO">Credit Receipts Only</option>
+                            </select>
+                        </div>
+                        <button class="btn-danger" style="width: auto; padding: 10px 15px; font-weight: bold; display: inline-flex; align-items: center;" onclick="clearAllReceipts()">Delete All Saved Receipts</button>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr><th>S/N</th><th>Receipt Number</th><th>Customer / Debtor</th><th>Type</th><th>Product Details</th><th>Total (TSh)</th><th>Date</th><th class="no-print">Action</th></tr>
+                        </thead>
+                        <tbody id="risitiTableBody"></tbody>
+                    </table>
+
+                    <div id="receiptReprintBox" class="receipt-box" style="margin-top: 30px; border-color: #3b5998;">
+                        <div class="receipt-header">
+                            <h3 id="rep_biz_name">BUSINESS NAME</h3>
+                            <p id="rep_aina_kichwa" style="margin:2px 0; font-size:12px; font-weight: bold;"></p>
+                        </div>
+                        <p><b>Receipt No:</b> <span id="rep_no"></span></p>
+                        <p><b>Date:</b> <span id="rep_tarehe"></span></p>
+                        <p><b>Customer / Debtor:</b> <span id="rep_mteja"></span></p>
+                        <p><b>Product Details:</b> <span id="rep_bidhaa"></span></p>
+                        <hr style="border-top: 1px dashed black;">
+                        <h3>GRAND TOTAL: <span id="rep_total">TSh 0</span></h3>
+                        <button class="no-print" onclick="printReceipt('receiptReprintBox')" style="margin-top:10px; background:#3b5998;">Reprint This Receipt</button>
+                    </div>
+                </div>
+
+                <div id="ripotiTab" class="section-box">
+                    <h2>Financial Revenue Reports</h2>
+
+                    <div class="no-print">
+                        <button class="btn-excel" onclick="downloadExcelRevenue()">Export Excel (Sales Ledger)</button>
+                        <button class="btn-print-report" onclick="printReportSection('mapatoPrintArea')">Print Revenue Ledger</button>
+                        <button class="btn-danger" style="width:auto; display:inline-flex; padding:10px 15px;" onclick="clearAllRevenue()">Clear All Revenue Logs</button>
+                    </div>
+
+                    <div id="mapatoPrintArea">
+                        <!-- Business Header for Printing Report -->
+                        <div class="print-business-header">
+                            <h1 class="rep_biz_title_placeholder">BUSINESS NAME</h1>
+                            <p>FINANCIAL REVENUE REPORT</p>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="card">
+                                <h3>Today's Revenue</h3>
+                                <p id="ripoti_siku">TSh 0</p>
+                            </div>
+                            <div class="card">
+                                <h3>This Week's Revenue</h3>
+                                <p id="ripoti_wiki">TSh 0</p>
+                            </div>
+                            <div class="card">
+                                <h3>This Month's Revenue</h3>
+                                <p id="ripoti_mwezi">TSh 0</p>
+                            </div>
+                        </div>
+
+                        <h3 style="margin-top: 25px;">Sales and Debt Payments Ledger</h3>
+                        <table>
+                            <thead>
+                                <tr><th>S/N</th><th>Customer</th><th>Product / Description</th><th>Qty / Breakdown</th><th>Amount Paid</th><th>Date</th></tr>
+                            </thead>
+                            <tbody id="mauzoTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="ripotiMikopoTab" class="section-box">
+                    <h2>Detailed Credit and Debt Analysis</h2>
+                    <div class="grid-3">
+                        <div class="card" style="background-color: #d9534f;">
+                            <h3>Total Outstanding Debts</h3>
+                            <p id="ripoti_jumla_madeni">TSh 0</p>
+                        </div>
+                        <div class="card" style="background-color: #f0ad4e;">
+                            <h3>Total Loaned Products</h3>
+                            <p id="ripoti_idadi_bidhaa_mkopo">0 Items</p>
+                        </div>
+                    </div>
+
+                    <h3>Debt Breakdown per Customer</h3>
+                    <table>
+                        <thead>
+                            <tr><th>S/N</th><th>Debtor Name</th><th>Product Taken</th><th>Quantity Held</th><th>Owed Amount</th></tr>
+                        </thead>
+                        <tbody id="uchambuziMikopoTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="mipangilioTab" class="section-box">
+                    <h2>System Settings</h2>
+                    <p>Change business name, company logo, and security credentials.</p>
+                    <hr>
+
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px;">
+                        <div style="flex: 1; min-width: 280px; background: #f3f3f3; padding: 15px; border-radius: 8px;">
+                            <h3>Business Name & Logo</h3>
+                            <div class="form-group">
+                                <label>New Business Name</label>
+                                <input type="text" id="set_biashara" placeholder="e.g. Kipawa Hardware Ltd">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Upload Business Logo</label>
+                                <input type="file" id="set_logo_file" accept="image/*" onchange="processLogoImage(this)">
+                                <div class="logo-preview-settings" id="settingsLogoPreview">
+                                    <span style="font-size:11px; color:#aaa;">NO LOGO</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Security Confirmation Password</label>
+                                <input type="password" id="set_sys_password" placeholder="Enter security password">
+                            </div>
+                            <button onclick="updateBusinessDetails()" style="background-color: var(--green-main);">Save Name & Logo</button>
+                        </div>
+
+                        <div style="flex: 1; min-width: 280px; background: #f3f3f3; padding: 15px; border-radius: 8px;">
+                            <h3>Change Account Password</h3>
+                            <div class="form-group">
+                                <label>Current Password</label>
+                                <input type="password" id="set_user_old_pass" placeholder="Enter current password">
+                            </div>
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password" id="set_user_new_pass" placeholder="Enter new password">
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password" id="set_user_confirm_pass" placeholder="Repeat new password">
+                            </div>
+                            <button onclick="updateUserPassword()" style="background-color: var(--pink-dark);">Update Password</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let watumiaji = JSON.parse(localStorage.getItem('watumiaji')) || [];
+        let bidhaa = JSON.parse(localStorage.getItem('bidhaa')) || [];
+        let mauzo = JSON.parse(localStorage.getItem('mauzo')) || [];
+        let akiba = JSON.parse(localStorage.getItem('akiba')) || [];
+        let madeni = JSON.parse(localStorage.getItem('madeni')) || [];
+        let risitiDatabase = JSON.parse(localStorage.getItem('risitiDatabase')) || [];
+
+        // Dynamic multi-product carts
+        let temporaryCart = [];
+        let temporaryCreditCart = [];
+
+        let activeBusiness = localStorage.getItem('activeBusiness') || 'My Hardware';
+        let savedLogoBase64 = localStorage.getItem('savedLogoBase64') || '';
+        let currentUserUsername = '';
+
+        if(!localStorage.getItem('mfumoMwezi')) {
+            let leo = new Date();
+            let mwezi = String(leo.getMonth() + 1).padStart(2, '0');
+            localStorage.setItem('mfumoMwezi', `${leo.getFullYear()}-${mwezi}`);
+        }
+
+        if(watumiaji.length === 0) {
+            watumiaji.push({jina: "Admin", username: "admin", password: "123"});
+            localStorage.setItem('watumiaji', JSON.stringify(watumiaji));
+        }
+
+        function togglePassword(inputId, iconId) {
+            let pInput = document.getElementById(inputId);
+            let pIcon = document.getElementById(iconId);
+            if (pInput.type === "password") {
+                pInput.type = "text";
+                pIcon.innerText = "Hide 🙈";
+            } else {
+                pInput.type = "password";
+                pIcon.innerText = "Show 👁️";
+            }
+        }
+
+        function getStartOfWeek(d) {
+            let date = new Date(d);
+            let day = date.getDay();
+            let diff = date.getDate() - day + (day === 0 ? -6 : 1);
+            return new Date(date.setDate(diff));
+        }
+
+        function switchForm(aina) {
+            document.getElementById('loginForm').style.display = aina === 'login' ? 'block' : 'none';
+            document.getElementById('registerForm').style.display = aina === 'register' ? 'block' : 'none';
+        }
+
+        function executeRegistration() {
+            let jina = document.getElementById('reg_jina').value;
+            let user = document.getElementById('reg_username').value;
+            let pass = document.getElementById('reg_password').value;
+
+            if(!jina || !user || !pass) return alert("Please fill in all fields!");
+
+            let mtumiajiMuda = watumiaji.find(u => u.username === user);
+            if(mtumiajiMuda) return alert("Username already exists!");
+
+            watumiaji.push({jina: jina, username: user, password: pass});
+            localStorage.setItem('watumiaji', JSON.stringify(watumiaji));
+            alert("Registration successful! You can now log in.");
+            switchForm('login');
+        }
+
+        function executeLogin() {
+            let user = document.getElementById('log_username').value;
+            let pass = document.getElementById('log_password').value;
+
+            let u = watumiaji.find(x => x.username === user && x.password === pass);
+            if(u) {
+                currentUserUsername = u.username;
+                document.getElementById('jinaMtumiaji').innerText = "User: " + u.jina;
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('dashboardSection').style.display = 'flex';
+
+                document.getElementById('bungeBiashara').innerText = activeBusiness.toUpperCase();
+                document.getElementById('mfumo_mwezi').value = localStorage.getItem('mfumoMwezi');
+
+                displayLogosEverywhere();
+                updatePrintBusinessTitles();
+                runSystem();
+            } else {
+                alert("Incorrect username or password!");
+            }
+        }
+
+        function executeLogout() {
+            currentUserUsername = '';
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'block';
+        }
+
+        function saveMonth() {
+            let mwezi = document.getElementById('mfumo_mwezi').value;
+            localStorage.setItem('mfumoMwezi', mwezi);
+            runSystem();
+        }
+
+        let pichaMudaBase64 = '';
+        function processLogoImage(input) {
+            if (input.files && input.files[0]) {
+                let reader = new FileReader();
+                reader.onload = function(e) {
+                    pichaMudaBase64 = e.target.result;
+                    document.getElementById('settingsLogoPreview').innerHTML = `<img src="${pichaMudaBase64}">`;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function displayLogosEverywhere() {
+            if(savedLogoBase64) {
+                document.getElementById('homeLogoContainer').innerHTML = `<img src="${savedLogoBase64}" alt="Logo">`;
+                document.getElementById('settingsLogoPreview').innerHTML = `<img src="${savedLogoBase64}" alt="Logo">`;
+            }
+        }
+
+        function updatePrintBusinessTitles() {
+            document.querySelectorAll('.rep_biz_title_placeholder').forEach(el => {
+                el.innerText = activeBusiness.toUpperCase();
+            });
+        }
+
+        function openTab(tabId) {
+            let tabs = document.querySelectorAll('.section-box');
+            tabs.forEach(t => t.classList.remove('active'));
+
+            let tabBtn = document.querySelectorAll('.tab-btn');
+            tabBtn.forEach(b => b.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function runSystem() {
+            let selectMauzo = document.getElementById('mauzo_bidhaa_select');
+            let selectDeni = document.getElementById('deni_bidhaa_select');
+
+            if(selectMauzo && selectDeni) {
+                selectMauzo.innerHTML = '';
+                selectDeni.innerHTML = '';
+
+                bidhaa.forEach(b => {
+                    let opt1 = document.createElement('option');
+                    opt1.value = b.jina;
+                    opt1.innerText = `${b.jina} (Available: ${b.idadi})`;
+                    selectMauzo.appendChild(opt1);
+
+                    let opt2 = document.createElement('option');
+                    opt2.value = b.jina;
+                    opt2.innerText = `${b.jina} (Available: ${b.idadi})`;
+                    selectDeni.appendChild(opt2);
+                });
+            }
+
+            let stokiBody = document.getElementById('stokiTableBody');
+            stokiBody.innerHTML = '';
+            bidhaa.forEach((b, index) => {
+                stokiBody.innerHTML += `<tr>
+                    <td>${index + 1}</td>
+                    <td>${b.jina}</td>
+                    <td><b>${b.idadi}</b></td>
+                </tr>`;
+            });
+
+            let akibaBody = document.getElementById('akibaTableBody');
+            akibaBody.innerHTML = '';
+            akiba.forEach((a, index) => {
+                akibaBody.innerHTML += `<tr>
+                    <td>${index + 1}</td>
+                    <td><b>${a.mteja}</b></td>
+                    <td style="color:green; font-weight:bold;">TSh ${Number(a.kiasi).toLocaleString()}</td>
+                    <td>${a.tarehe}</td>
+                    <td class="no-print">
+                        <button class="btn-sm btn-success" onclick="modifySavingsAmount(${index}, 'ADD')">➕ Deposit</button>
+                        <button class="btn-sm btn-warning" onclick="modifySavingsAmount(${index}, 'SUBTRACT')">➖ Withdraw</button>
+                        <button class="btn-sm" style="background-color:#3b5998; color:white;" onclick="viewSavingsHistory(${index})">📜 Details</button>
+                        <button class="btn-sm btn-danger" onclick="deleteSavings(${index})">Delete Account</button>
+                    </td>
+                </tr>`;
+            });
+
+            let madeniBody = document.getElementById('madeniTableBody');
+            madeniBody.innerHTML = '';
+            madeni.forEach((m, index) => {
+                madeniBody.innerHTML += `<tr>
+                    <td>${index + 1}</td>
+                    <td>${m.mteja}</td>
+                    <td>${m.bidhaa}</td>
+                    <td style="color:red; font-weight:bold;">TSh ${Number(m.kiasi).toLocaleString()}</td>
+                    <td>${m.tarehe}</td>
+                    <td class="no-print">
+                        <button class="btn-sm btn-success" onclick="payDebt(${index})">Pay Debt</button>
+                    </td>
+                </tr>`;
+            });
+
+            let risitiBody = document.getElementById('risitiTableBody');
+            risitiBody.innerHTML = '';
+            let filterAina = document.getElementById('filter_aina_risiti').value;
+
+            let filteredRisiti = risitiDatabase.filter(r => {
+                if(filterAina === 'zote') return true;
+                return r.aina === filterAina;
+            });
+
+            filteredRisiti.forEach((r, index) => {
+                risitiBody.innerHTML += `<tr>
+                    <td>${index + 1}</td>
+                    <td>${r.namba}</td>
+                    <td>${r.mteja}</td>
+                    <td><span style="padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; background:${r.aina==='CASH'?'#5cb85c':'#d9534f'}; color:white;">${r.aina}</span></td>
+                    <td>${r.bidhaa || '-'}</td>
+                    <td>TSh ${Number(r.jumla).toLocaleString()}</td>
+                    <td>${r.tarehe}</td>
+                    <td class="no-print"><button class="btn-sm btn-warning" onclick="reviewReceipt('${r.namba}')">Inspect</button></td>
+                </tr>`;
+            });
+
+            let mauzoBody = document.getElementById('mauzoTableBody');
+            mauzoBody.innerHTML = '';
+
+            let mweziUliopo = localStorage.getItem('mfumoMwezi');
+            let sasa = new Date();
+            let leoKihistoria = sasa.toISOString().split('T')[0];
+            let mwanzoWaWiki = getStartOfWeek(sasa);
+
+            let jumlaLeo = 0, jumlaWiki = 0, jumlaMwezi = 0;
+
+            mauzo.forEach((m, index) => {
+                let mParts = m.tarehe.split(' @ ')[0].split('-');
+                let recordDate = new Date(`${mParts[2]}-${mParts[1]}-${mParts[0]}`);
+                let recordDateStr = recordDate.toISOString().split('T')[0];
+
+                if(recordDateStr === leoKihistoria) {
+                    jumlaLeo += Number(m.kiasiPesa);
+                }
+
+                if(recordDate >= mwanzoWaWiki && recordDate <= sasa) {
+                    jumlaWiki += Number(m.kiasiPesa);
+                }
+
+                let recordYearMonth = `${mParts[2]}-${mParts[1]}`;
+                if(recordYearMonth === mweziUliopo) {
+                    jumlaMwezi += Number(m.kiasiPesa);
+                }
+
+                mauzoBody.innerHTML += `<tr>
+                    <td>${index + 1}</td>
+                    <td>${m.mteja || 'Standard Customer'}</td>
+                    <td>${m.bidhaa}</td>
+                    <td>${m.maelezo}</td>
+                    <td style="color:green; font-weight:bold;">TSh ${Number(m.kiasiPesa).toLocaleString()}</td>
+                    <td>${m.tarehe}</td>
+                </tr>`;
+            });
+
+            document.getElementById('ripoti_siku').innerText = "TSh " + jumlaLeo.toLocaleString();
+            document.getElementById('ripoti_wiki').innerText = "TSh " + jumlaWiki.toLocaleString();
+            document.getElementById('ripoti_mwezi').innerText = "TSh " + jumlaMwezi.toLocaleString();
+
+            let uchambuziBody = document.getElementById('uchambuziMikopoTableBody');
+            uchambuziBody.innerHTML = '';
+            let jumlaMadeniNje = 0;
+            let jumlaIdadiBidhaaMkopo = 0;
+
+            madeni.forEach((m, index) => {
+                jumlaMadeniNje += Number(m.kiasi);
+                jumlaIdadiBidhaaMkopo += Number(m.idadi || 0);
+
+                uchambuziBody.innerHTML += `<tr>
+                    <td>${index + 1}</td>
+                    <td><b>${m.mteja}</b></td>
+                    <td>${m.bidhaa}</td>
+                    <td>${m.idadi || 1}</td>
+                    <td style="color:red; font-weight:bold;">TSh ${Number(m.kiasi).toLocaleString()}</td>
+                </tr>`;
+            });
+
+            document.getElementById('ripoti_jumla_madeni').innerText = "TSh " + jumlaMadeniNje.toLocaleString();
+            document.getElementById('ripoti_idadi_bidhaa_mkopo').innerText = jumlaIdadiBidhaaMkopo + " Items";
+        }
+
+        function addProduct() {
+            let jina = document.getElementById('stk_jina').value.trim();
+            let idadi = parseInt(document.getElementById('stk_idadi').value);
+
+            if(!jina || isNaN(idadi)) return alert("Please enter a valid product name and quantity!");
+
+            let bExist = bidhaa.find(x => x.jina.toLowerCase() === jina.toLowerCase());
+            if(bExist) {
+                bExist.idadi += idadi;
+            } else {
+                bidhaa.push({jina: jina, idadi: idadi});
+            }
+
+            localStorage.setItem('bidhaa', JSON.stringify(bidhaa));
+            runSystem();
+
+            document.getElementById('stk_jina').value = '';
+            document.getElementById('stk_idadi').value = '';
+            alert("Product saved successfully!");
+        }
+
+        function addToCart() {
+            let bJina = document.getElementById('mauzo_bidhaa_select').value;
+            let kiwango = parseInt(document.getElementById('mauzo_kiasi').value);
+            let bei = parseFloat(document.getElementById('mauzo_bei').value);
+
+            if(!bJina || isNaN(kiwango) || isNaN(bei) || kiwango <= 0 || bei <= 0) {
+                return alert("Please select a product and enter a valid quantity and price!");
+            }
+
+            let b = bidhaa.find(x => x.jina === bJina);
+            if(!b) return alert("Product not found!");
+
+            let tayariKwenyeCart = temporaryCart.filter(item => item.jina === bJina).reduce((sum, item) => sum + item.kiwango, 0);
+            if(b.idadi < (kiwango + tayariKwenyeCart)) {
+                return alert(`Insufficient stock! Available: ${b.idadi}. Already in cart: ${tayariKwenyeCart}`);
+            }
+
+            let cartItem = temporaryCart.find(item => item.jina === bJina);
+            if(cartItem) {
+                cartItem.kiwango += kiwango;
+                cartItem.bei = bei;
+                cartItem.jumla = cartItem.kiwango * bei;
+            } else {
+                temporaryCart.push({
+                    jina: bJina,
+                    kiwango: kiwango,
+                    bei: bei,
+                    jumla: kiwango * bei
+                });
+            }
+
+            updateCartDisplay();
+            document.getElementById('mauzo_kiasi').value = '';
+            document.getElementById('mauzo_bei').value = '';
+        }
+
+        function removeFromCart(index) {
+            temporaryCart.splice(index, 1);
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            let cartBody = document.getElementById('cartTableBody');
+            let cartTotalDisplay = document.getElementById('cart_total_display');
+            cartBody.innerHTML = '';
+
+            if(temporaryCart.length === 0) {
+                cartBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#888;">No products added yet.</td></tr>';
+                cartTotalDisplay.innerText = '0';
+                return;
+            }
+
+            let grandTotal = 0;
+            temporaryCart.forEach((item, index) => {
+                grandTotal += item.jumla;
+                cartBody.innerHTML += `<tr>
+                    <td>${item.jina}</td>
+                    <td>${item.kiwango}</td>
+                    <td>${item.bei.toLocaleString()}</td>
+                    <td>${item.jumla.toLocaleString()}</td>
+                    <td><button class="btn-sm btn-danger" onclick="removeFromCart(${index})">Remove</button></td>
+                </tr>`;
+            });
+
+            cartTotalDisplay.innerText = grandTotal.toLocaleString();
+        }
+
+        function makeSale() {
+            if(temporaryCart.length === 0) return alert("Your cart is empty! Please add products to cart first.");
+
+            let mteja = document.getElementById('mauzo_mteja').value.trim() || "Standard Customer";
+            let tareheSasa = getFormattedDateTime();
+            let nambaRisiti = "RST-" + Math.floor(100000 + Math.random() * 900000);
+            let grandTotal = 0;
+
+            let receiptItemsHtml = '<table style="width:100%; font-size:12px; margin-top:5px; border:none;">';
+            receiptItemsHtml += '<tr style="border-bottom:1px dashed black;"><th style="background:none; color:black; padding:4px;">Item</th><th style="background:none; color:black; padding:4px; text-align:center;">Qty</th><th style="background:none; color:black; padding:4px; text-align:right;">Price</th></tr>';
+
+            temporaryCart.forEach(item => {
+                let b = bidhaa.find(x => x.jina === item.jina);
+                if(b) {
+                    b.idadi -= item.kiwango;
+                }
+
+                grandTotal += item.jumla;
+
+                mauzo.push({
+                    mteja: mteja,
+                    bidhaa: item.jina,
+                    maelezo: `${item.kiwango} x ${item.bei}`,
+                    kiasiPesa: item.jumla,
+                    tarehe: tareheSasa
+                });
+
+                receiptItemsHtml += `<tr>
+                    <td style="padding:4px; border:none;">${item.jina}</td>
+                    <td style="padding:4px; border:none; text-align:center;">${item.kiwango}</td>
+                    <td style="padding:4px; border:none; text-align:right;">TSh ${item.bei.toLocaleString()}</td>
+                </tr>`;
+            });
+
+            receiptItemsHtml += '</table>';
+
+            localStorage.setItem('bidhaa', JSON.stringify(bidhaa));
+            localStorage.setItem('mauzo', JSON.stringify(mauzo));
+
+            let productSummaryText = temporaryCart.map(item => `${item.jina} (x${item.kiwango})`).join(', ');
+
+            risitiDatabase.push({
+                namba: nambaRisiti,
+                mteja: mteja,
+                aina: "CASH",
+                bidhaa: productSummaryText,
+                jumla: grandTotal,
+                tarehe: tareheSasa
+            });
+            localStorage.setItem('risitiDatabase', JSON.stringify(risitiDatabase));
+
+            document.querySelectorAll('.rec_biz_name').forEach(el => el.innerText = activeBusiness.toUpperCase());
+            document.getElementById('rec_no').innerText = nambaRisiti;
+            document.getElementById('rec_tarehe').innerText = tareheSasa;
+            document.getElementById('rec_mteja').innerText = mteja;
+            document.getElementById('receipt_items_area').innerHTML = receiptItemsHtml;
+            document.getElementById('rec_total').innerText = "TSh " + grandTotal.toLocaleString();
+
+            document.getElementById('receiptMauzo').style.display = 'block';
+
+            temporaryCart = [];
+            updateCartDisplay();
+            document.getElementById('mauzo_mteja').value = '';
+
+            runSystem();
+        }
+
+        function addToCreditCart() {
+            let bJina = document.getElementById('deni_bidhaa_select').value;
+            let idadi = parseInt(document.getElementById('deni_idadi').value);
+            let beiMoja = parseFloat(document.getElementById('deni_bei').value);
+
+            if(!bJina || isNaN(idadi) || isNaN(beiMoja) || idadi <= 0 || beiMoja <= 0) {
+                return alert("Please select a product and enter a valid quantity and unit price!");
+            }
+
+            let b = bidhaa.find(x => x.jina === bJina);
+            if(!b) return alert("Product not found!");
+
+            let tayariKwenyeCart = temporaryCreditCart.filter(item => item.jina === bJina).reduce((sum, item) => sum + item.kiwango, 0);
+            if(b.idadi < (idadi + tayariKwenyeCart)) {
+                return alert(`Insufficient stock! Available: ${b.idadi}. Already in cart: ${tayariKwenyeCart}`);
+            }
+
+            let cartItem = temporaryCreditCart.find(item => item.jina === bJina);
+            if(cartItem) {
+                cartItem.kiwango += idadi;
+                cartItem.bei = beiMoja;
+                cartItem.jumla = cartItem.kiwango * beiMoja;
+            } else {
+                temporaryCreditCart.push({
+                    jina: bJina,
+                    kiwango: idadi,
+                    bei: beiMoja,
+                    jumla: idadi * beiMoja
+                });
+            }
+
+            updateCreditCartDisplay();
+            document.getElementById('deni_idadi').value = '';
+            document.getElementById('deni_bei').value = '';
+        }
+
+        function removeFromCreditCart(index) {
+            temporaryCreditCart.splice(index, 1);
+            updateCreditCartDisplay();
+        }
+
+        function updateCreditCartDisplay() {
+            let cartBody = document.getElementById('creditCartTableBody');
+            let cartTotalDisplay = document.getElementById('credit_cart_total_display');
+            cartBody.innerHTML = '';
+
+            if(temporaryCreditCart.length === 0) {
+                cartBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#888;">No products added yet.</td></tr>';
+                cartTotalDisplay.innerText = '0';
+                return;
+            }
+
+            let grandTotal = 0;
+            temporaryCreditCart.forEach((item, index) => {
+                grandTotal += item.jumla;
+                cartBody.innerHTML += `<tr>
+                    <td>${item.jina}</td>
+                    <td>${item.kiwango}</td>
+                    <td>${item.bei.toLocaleString()}</td>
+                    <td>${item.jumla.toLocaleString()}</td>
+                    <td><button class="btn-sm btn-danger" onclick="removeFromCreditCart(${index})">Remove</button></td>
+                </tr>`;
+            });
+
+            cartTotalDisplay.innerText = grandTotal.toLocaleString();
+        }
+
+        function issueCredit() {
+            let mteja = document.getElementById('deni_mteja').value.trim();
+
+            if(!mteja) return alert("Please fill in the debtor name!");
+            if(temporaryCreditCart.length === 0) return alert("Credit cart is empty! Please add products first.");
+
+            let tareheSasa = getFormattedDateTime();
+            let nambaHati = "CRD-" + Math.floor(100000 + Math.random() * 900000);
+            let totalDebt = 0;
+            let totalQty = 0;
+
+            let invoiceItemsHtml = '<table style="width:100%; font-size:12px; margin-top:5px; border:none;">';
+            invoiceItemsHtml += '<tr style="border-bottom:1px dashed black;"><th style="background:none; color:black; padding:4px;">Item</th><th style="background:none; color:black; padding:4px; text-align:center;">Qty</th><th style="background:none; color:black; padding:4px; text-align:right;">Price</th></tr>';
+
+            temporaryCreditCart.forEach(item => {
+                let b = bidhaa.find(x => x.jina === item.jina);
+                if(b) {
+                    b.idadi -= item.kiwango;
+                }
+                totalDebt += item.jumla;
+                totalQty += item.kiwango;
+
+                invoiceItemsHtml += `<tr>
+                    <td style="padding:4px; border:none;">${item.jina}</td>
+                    <td style="padding:4px; border:none; text-align:center;">${item.kiwango}</td>
+                    <td style="padding:4px; border:none; text-align:right;">TSh ${item.bei.toLocaleString()}</td>
+                </tr>`;
+            });
+
+            invoiceItemsHtml += '</table>';
+            localStorage.setItem('bidhaa', JSON.stringify(bidhaa));
+
+            let productSummaryText = temporaryCreditCart.map(item => `${item.jina} (x${item.kiwango})`).join(', ');
+
+            madeni.push({
+                mteja: mteja,
+                bidhaa: productSummaryText,
+                idadi: totalQty,
+                kiasi: totalDebt,
+                tarehe: tareheSasa
+            });
+            localStorage.setItem('madeni', JSON.stringify(madeni));
+
+            risitiDatabase.push({
+                namba: nambaHati,
+                mteja: mteja,
+                aina: "MKOPO",
+                bidhaa: productSummaryText,
+                jumla: totalDebt,
+                tarehe: tareheSasa
+            });
+            localStorage.setItem('risitiDatabase', JSON.stringify(risitiDatabase));
+
+            document.querySelectorAll('.rec_biz_name').forEach(el => el.innerText = activeBusiness.toUpperCase());
+            document.getElementById('rec_deni_no').innerText = nambaHati;
+            document.getElementById('rec_deni_tarehe').innerText = tareheSasa;
+            document.getElementById('rec_deni_mteja').innerText = mteja;
+            document.getElementById('receipt_debt_items_area').innerHTML = invoiceItemsHtml;
+            document.getElementById('rec_deni_kiasi').innerText = "TSh " + totalDebt.toLocaleString();
+
+            document.getElementById('receiptDeni').style.display = 'block';
+
+            temporaryCreditCart = [];
+            updateCreditCartDisplay();
+            document.getElementById('deni_mteja').value = '';
+
+            runSystem();
+        }
+
+        function clearAllProducts() {
+            if(confirm("Are you sure you want to delete all stock items?")) {
+                bidhaa = [];
+                localStorage.setItem('bidhaa', JSON.stringify(bidhaa));
+                runSystem();
+            }
+        }
+
+        function clearAllReceipts() {
+            if(confirm("Are you absolutely sure you want to delete all saved receipts? This action cannot be undone!")) {
+                risitiDatabase = [];
+                localStorage.setItem('risitiDatabase', JSON.stringify(risitiDatabase));
+                document.getElementById('receiptReprintBox').style.display = 'none';
+                runSystem();
+                alert("All saved receipts deleted successfully!");
+            }
+        }
+
+        function registerNewSavingsAccount() {
+            let mteja = document.getElementById('akiba_mteja').value.trim();
+            let kiasi = parseFloat(document.getElementById('akiba_kiasi').value);
+
+            if(!mteja || isNaN(kiasi) || kiasi < 0) return alert("Please fill in a valid customer name and opening balance!");
+
+            let tareheSasa = getFormattedDateTime();
+
+            let newAccount = {
+                mteja: mteja,
+                kiasi: kiasi,
+                tarehe: tareheSasa,
+                historia: [
+                    { tarehe: tareheSasa, aina: "New Account", kiasi: kiasi, salio: kiasi }
+                ]
+            };
+
+            akiba.push(newAccount);
+            localStorage.setItem('akiba', JSON.stringify(akiba));
+
+            triggerSavingsReceipt(mteja, "New Account", kiasi, kiasi, tareheSasa);
+
+            runSystem();
+            document.getElementById('akiba_mteja').value = '';
+            document.getElementById('akiba_kiasi').value = '';
+        }
+
+        function modifySavingsAmount(index, actionType) {
+            let account = akiba[index];
+            if(!account.historia) account.historia = [{ tarehe: account.tarehe, aina: "New Account", kiasi: account.kiasi, salio: account.kiasi }];
+
+            let actionWord = actionType === 'ADD' ? 'deposit to' : 'withdraw from';
+            let promptKiasi = prompt(`Current Balance for ${account.mteja} is TSh ${account.kiasi.toLocaleString()}.\nEnter the amount you want to ${actionWord} the account:`);
+
+            if(promptKiasi === null) return;
+            let kiasiMabadiliko = parseFloat(promptKiasi);
+
+            if(isNaN(kiasiMabadiliko) || kiasiMabadiliko <= 0) return alert("Please enter a valid amount of money!");
+
+            let tareheSasa = getFormattedDateTime();
+            let ainaMuamala = "";
+
+            if(actionType === 'ADD') {
+                account.kiasi += kiasiMabadiliko;
+                ainaMuamala = "Deposit";
+            } else {
+                if(kiasiMabadiliko > account.kiasi) {
+                    return alert(`Transaction failed! The withdrawal amount (TSh ${kiasiMabadiliko.toLocaleString()}) exceeds the Customer Savings Balance (TSh ${account.kiasi.toLocaleString()}).`);
+                }
+                account.kiasi -= kiasiMabadiliko;
+                ainaMuamala = "Withdrawal";
+            }
+
+            account.tarehe = tareheSasa;
+            account.historia.push({
+                tarehe: tareheSasa,
+                aina: ainaMuamala,
+                kiasi: kiasiMabadiliko,
+                salio: account.kiasi
+            });
+
+            akiba[index] = account;
+            localStorage.setItem('akiba', JSON.stringify(akiba));
+
+            triggerSavingsReceipt(account.mteja, ainaMuamala, kiasiMabadiliko, account.kiasi, tareheSasa);
+            runSystem();
+
+            if(document.getElementById('historiaAkibaSection').style.display === 'block' && document.getElementById('historiaMtejaJina').innerText === account.mteja) {
+                viewSavingsHistory(index);
+            }
+        }
+
+        function triggerSavingsReceipt(mteja, aina, kiasiMabadiliko, salioKuu, tarehe) {
+            document.querySelectorAll('.rec_biz_name').forEach(el => el.innerText = activeBusiness.toUpperCase());
+            document.getElementById('rec_akiba_tarehe').innerText = tarehe;
+            document.getElementById('rec_akiba_mteja').innerText = mteja;
+            document.getElementById('rec_akiba_muamala_type').innerText = aina;
+            document.getElementById('rec_akiba_kiasi_process').innerText = "TSh " + kiasiMabadiliko.toLocaleString();
+            document.getElementById('rec_akiba_kiasi').innerText = "TSh " + salioKuu.toLocaleString();
+
+            let headerEl = document.getElementById('rec_akiba_aina');
+            if(aina.includes("Withdrawal")) {
+                headerEl.innerText = "CUSTOMER WITHDRAWAL RECEIPT";
+                headerEl.style.color = "red";
+            } else {
+                headerEl.innerText = "CUSTOMER SAVINGS RECEIPT";
+                headerEl.style.color = "var(--green-main)";
+            }
+
+            document.getElementById('receiptAkiba').style.display = 'block';
+        }
+
+        function viewSavingsHistory(index) {
+            let account = akiba[index];
+            if(!account.historia) {
+                account.historia = [{ tarehe: account.tarehe, aina: "New Account", kiasi: account.kiasi, salio: account.kiasi }];
+            }
+
+            document.getElementById('historiaMtejaJina').innerText = account.mteja;
+            let hBody = document.getElementById('historiaAkibaTableBody');
+            hBody.innerHTML = '';
+
+            account.historia.forEach(h => {
+                let rangiAina = h.aina.includes("Withdrawal") ? "color:#d9534f; font-weight:bold;" : "color:#5cb85c; font-weight:bold;";
+                hBody.innerHTML += `<tr>
+                    <td><b>${h.tarehe}</b></td>
+                    <td><span style="${rangiAina}">${h.aina}</span></td>
+                    <td>TSh ${Number(h.kiasi).toLocaleString()}</td>
+                    <td><b style="color:var(--green-main);">TSh ${Number(h.salio).toLocaleString()}</b></td>
+                </tr>`;
+            });
+
+            document.getElementById('historiaAkibaSection').style.display = 'block';
+            document.getElementById('historiaAkibaSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function deleteSavings(index) {
+            if(confirm(`Are you sure you want to completely delete the savings account for "${akiba[index].mteja}"? All data and histories will be permanently wiped.`)) {
+                akiba.splice(index, 1);
+                localStorage.setItem('akiba', JSON.stringify(akiba));
+                document.getElementById('historiaAkibaSection').style.display = 'none';
+                runSystem();
+            }
+        }
+
+        function payDebt(index) {
+            let d = madeni[index];
+            let kiasiUnacholipa = prompt(`Total debt for ${d.mteja} is TSh ${d.kiasi.toLocaleString()}.\nEnter amount paid now:`, d.kiasi);
+
+            if(kiasiUnacholipa === null) return;
+            let kiasiLipa = parseFloat(kiasiUnacholipa);
+            if(isNaN(kiasiLipa) || kiasiLipa <= 0) return alert("Invalid amount entered!");
+
+            if(kiasiLipa > d.kiasi) return alert("Amount entered exceeds the current debt!");
+
+            let tareheSasa = getFormattedDateTime();
+
+            mauzo.push({
+                mteja: d.mteja,
+                bidhaa: "DEBT PAYMENT",
+                maelezo: `Payment for debt on ${d.bidhaa}`,
+                kiasiPesa: kiasiLipa,
+                tarehe: tareheSasa
+            });
+            localStorage.setItem('mauzo', JSON.stringify(mauzo));
+
+            d.kiasi -= kiasiLipa;
+            if(d.kiasi <= 0) {
+                alert("Debt cleared completely!");
+                madeni.splice(index, 1);
+            } else {
+                alert(`Payment received! Remaining debt is TSh ${d.kiasi.toLocaleString()}`);
+            }
+
+            localStorage.setItem('madeni', JSON.stringify(madeni));
+            runSystem();
+        }
+
+        function reviewReceipt(nambaRisiti) {
+            let r = risitiDatabase.find(x => x.namba === nambaRisiti);
+            if(!r) return alert("Receipt not found!");
+
+            document.getElementById('rep_biz_name').innerText = activeBusiness.toUpperCase();
+            document.getElementById('rep_aina_kichwa').innerText = r.aina === 'CASH' ? 'CASH SALE RECEIPT' : 'CREDIT / DEBT INVOICE';
+            document.getElementById('rep_aina_kichwa').style.color = r.aina === 'CASH' ? 'green' : 'red';
+            document.getElementById('rep_no').innerText = r.namba;
+            document.getElementById('rep_tarehe').innerText = r.tarehe;
+            document.getElementById('rep_mteja').innerText = r.mteja;
+            document.getElementById('rep_bidhaa').innerText = r.bidhaa;
+            document.getElementById('rep_total').innerText = "TSh " + Number(r.jumla).toLocaleString();
+
+            document.getElementById('receiptReprintBox').style.display = 'block';
+        }
+
+        function clearAllRevenue() {
+            if(confirm("Are you absolutely sure you want to wipe out all sales and revenue records? This cannot be undone!")) {
+                mauzo = [];
+                localStorage.setItem('mauzo', JSON.stringify(mauzo));
+                runSystem();
+            }
+        }
+
+        function updateBusinessDetails() {
+            let jina = document.getElementById('set_biashara').value.trim();
+            let pass = document.getElementById('set_sys_password').value;
+
+            if(pass !== "gasno") {
+                return alert("Incorrect security confirmation password!");
+            }
+
+            if(jina) {
+                activeBusiness = jina;
+                localStorage.setItem('activeBusiness', activeBusiness);
+                document.getElementById('bungeBiashara').innerText = activeBusiness.toUpperCase();
+            }
+
+            if(pichaMudaBase64) {
+                savedLogoBase64 = pichaMudaBase64;
+                localStorage.setItem('savedLogoBase64', savedLogoBase64);
+                displayLogosEverywhere();
+            }
+
+            updatePrintBusinessTitles();
+            alert("Business Profile and Logo updated successfully!");
+            document.getElementById('set_biashara').value = '';
+            document.getElementById('set_sys_password').value = '';
+            document.getElementById('set_logo_file').value = '';
+            pichaMudaBase64 = '';
+            runSystem();
+        }
+
+        function updateUserPassword() {
+            let oldP = document.getElementById('set_user_old_pass').value;
+            let newP = document.getElementById('set_user_new_pass').value;
+            let confP = document.getElementById('set_user_confirm_pass').value;
+
+            if(!oldP || !newP || !confP) return alert("Please fill in all password fields!");
+            if(newP !== confP) return alert("New passwords do not match!");
+
+            let userIdx = watumiaji.findIndex(x => x.username === currentUserUsername);
+            if(userIdx === -1) return alert("User session not found!");
+
+            if(watumiaji[userIdx].password !== oldP) return alert("Current password is incorrect!");
+
+            watumiaji[userIdx].password = newP;
+            localStorage.setItem('watumiaji', JSON.stringify(watumiaji));
+
+            alert("Account password updated successfully!");
+            document.getElementById('set_user_old_pass').value = '';
+            document.getElementById('set_user_new_pass').value = '';
+            document.getElementById('set_user_confirm_pass').value = '';
+        }
+
+        function printReceipt(divId) {
+            let printElement = document.getElementById(divId);
+            printElement.classList.add('printAreaActive');
+            window.print();
+            printElement.classList.remove('printAreaActive');
+        }
+
+        function printReportSection(divId) {
+            let reportElement = document.getElementById(divId);
+            reportElement.classList.add('printReportActive');
+            window.print();
+            reportElement.classList.remove('printReportActive');
+        }
+
+        function downloadExcelSavings() {
+            let data = [];
+            akiba.forEach((a, i) => {
+                data.push({
+                    "S/N": i+1,
+                    "Customer Name": a.mteja,
+                    "Total Savings Balance (TSh)": a.kiasi,
+                    "Last Transaction Date": a.tarehe
+                });
+            });
+            generateExcel(data, "Customer_Savings_Report");
+        }
+
+        function downloadExcelStock() {
+            let data = bidhaa.map((b, i) => ({ "S/N": i+1, "Product Name": b.jina, "Available Qty": b.idadi }));
+            generateExcel(data, "Stock_List");
+        }
+
+        function downloadExcelDebts() {
+            let data = madeni.map((m, i) => ({ "S/N": i+1, "Debtor Name": m.mteja, "Product Borrowed": m.bidhaa, "Quantity": m.idadi, "Remaining Debt": m.kiasi, "Credit Date": m.tarehe }));
+            generateExcel(data, "Debts_Report");
+        }
+
+        function downloadExcelRevenue() {
+            let data = mauzo.map((m, i) => ({ "S/N": i+1, "Customer": m.mteja, "Product/Service": m.bidhaa, "Breakdown": m.maelezo, "Amount Paid": m.kiasiPesa, "Timestamp": m.tarehe }));
+            generateExcel(data, "Sales_and_Revenue_Ledger");
+        }
+
+        function generateExcel(data, jinaFaili) {
+            if(data.length === 0) return alert("No data available to export!");
+            let worksheet = XLSX.utils.json_to_sheet(data);
+            let workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "System_Data");
+            XLSX.writeFile(workbook, `${jinaFaili}_${localStorage.getItem('mfumoMwezi')}.xlsx`);
+        }
+
+        function getFormattedDateTime() {
+            let sasa = new Date();
+            let tarehe = String(sasa.getDate()).padStart(2, '0') + '-' + String(sasa.getMonth() + 1).padStart(2, '0') + '-' + sasa.getFullYear();
+            let muda = String(sasa.getHours()).padStart(2, '0') + ':' + String(sasa.getMinutes()).padStart(2, '0');
+            return `${tarehe} @ ${muda}`;
+        }
+    </script>
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "firebase/app";
+    import { getAnalytics } from "firebase/analytics";
+    // TODO: Add SDKs for Firebase products that you want to use
+    // https://firebase.google.com/docs/web/setup#available-libraries
+
+    // Your web app's Firebase configuration
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = {
+      apiKey: "AIzaSyA2mZbwFublbI16HuGC-HGJm5ZjdwXa4Fw",
+      authDomain: "hardwaresystem-325bd.firebaseapp.com",
+      projectId: "hardwaresystem-325bd",
+      storageBucket: "hardwaresystem-325bd.firebasestorage.app",
+      messagingSenderId: "403679773605",
+      appId: "1:403679773605:web:cdfe5ac13c4c4b78edde4c",
+      measurementId: "G-NWJMPY434W"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+</body>
+</html>
